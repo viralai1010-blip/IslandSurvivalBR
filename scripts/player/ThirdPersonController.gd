@@ -49,16 +49,16 @@ func _physics_process(delta: float) -> void:
 func _process_boost_and_healing(delta: float) -> void:
 	if energy_boost > 0.0:
 		energy_boost = maxf(0.0, energy_boost - 1.2 * delta)
-		if current_health < max_health:
-			current_health = minf(max_health, current_health + 2.0 * delta)
-			health_changed.emit(current_health, max_health)
-			boost_changed.emit(energy_boost)
-			if is_healing and move_input.length() > 0.35:
-				cancel_healing()
-			elif is_healing:
-				heal_timer -= delta
-				if heal_timer <= 0.0:
-					_complete_healing()
+	if current_health < max_health:
+		current_health = minf(max_health, current_health + 2.0 * delta)
+		health_changed.emit(current_health, max_health)
+		boost_changed.emit(energy_boost)
+	if is_healing and move_input.length() > 0.35:
+		cancel_healing()
+	elif is_healing:
+		heal_timer -= delta
+		if heal_timer <= 0.0:
+			_complete_healing()
 
 func _check_water_state() -> void:
 	if global_position.y < -0.6 and posture != Posture.SWIM:
