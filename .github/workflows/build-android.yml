@@ -49,7 +49,14 @@ PY
 
       - name: Export Android APK
         run: |
-          godot --headless --verbose --export-release "Android" island-survival-br-unsigned.apk
+          set +e
+          godot --headless --verbose --export-release "Android" island-survival-br-unsigned.apk 2>&1 | tee "$RUNNER_TEMP/godot_export.log"
+          GODOT_EXIT=${PIPESTATUS[0]}
+          set -e
+          echo "GODOT_EXIT=$GODOT_EXIT"
+          ls -la island-survival-br-unsigned.apk ../island-survival-br-unsigned.apk 2>/dev/null || true
+          grep -iE "error|parse|export|template|android|keystore|failed|cannot|missing" "$RUNNER_TEMP/godot_export.log" | tail -n 60 || true
+          exit "$GODOT_EXIT"
 
       - name: Upload Unsigned APK
         uses: actions/upload-artifact@v4
