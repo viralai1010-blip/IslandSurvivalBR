@@ -36,7 +36,7 @@ base["id"] = weapon_id; base["current_mag"] = base["mag_size"]
 var slot := 2 if base["category"] == "PISTOL" else current_slot
 weapon_slots[slot] = base
 switch_slot(slot)
-return true
+	return true
 
 func switch_slot(slot_idx: int) -> void:
 	if slot_idx < 0 or slot_idx >= 3: return
