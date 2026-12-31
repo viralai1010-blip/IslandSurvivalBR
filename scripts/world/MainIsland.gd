@@ -4,23 +4,18 @@ func _process(delta: float) -> void:
 	if zone_mesh: zone_mesh.scale = Vector3(zone_radius, 1.0, zone_radius)
 	zone_tick += delta
 	if zone_tick >= 1.0:
-		pass
 	zone_tick = 0.0
 	for c in get_tree().get_nodes_in_group("combatants"):
-		pass
 	if is_instance_valid(c) and Vector2(c.global_position.x, c.global_position.z).length() > zone_radius and c.has_method("apply_damage"):
-		pass
 	c.apply_damage(5.0, null, "Safe Zone", false)
 
 func _build_environment() -> void:
-	pass
 var sun := DirectionalLight3D.new(); sun.rotation_deg = Vector3(-42, 35, 0); sun.shadow_enabled = true; add_child(sun)
 var env := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.54, 0.75, 0.92); env.environment = e; add_child(env)
 var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 var n := 96; var s := 3.6
 for z in range(n):
 	for x in range(n):
-		pass
 var x0 := (x - n * 0.5) * s; var z0 := (z - n * 0.5) * s
 var p0 := Vector3(x0, terrain_height(x0, z0), z0); var p1 := Vector3(x0 + s, terrain_height(x0 + s, z0), z0)
 var p2 := Vector3(x0, terrain_height(x0, z0 + s), z0 + s); var p3 := Vector3(x0 + s, terrain_height(x0 + s, z0 + s), z0 + s)
@@ -40,10 +35,8 @@ var m := StandardMaterial3D.new(); m.albedo_color = Color(0.25, 0.72, 1.0, 0.18)
 zone_mesh.material_override = m; zone_mesh.position.y = 45.0; add_child(zone_mesh)
 
 func _spawn_loot() -> void:
-	pass
 var pool := ["ar_m416", "ar_akm", "smg_ump45", "sr_kar98", "sg_s12k", "ammo_556", "ammo_762", "med_bandage", "med_firstaid", "boost_drink", "armor_vest_2", "armor_helm_2", "grenade_frag"]
 for _i in loot_count:
-	pass
 var ang := randf() * TAU; var rad := randf_range(6.0, 125.0)
 var x := cos(ang) * rad; var z := sin(ang) * rad
 var li := LootItem.new(); add_child(li); li.global_position = Vector3(x, terrain_height(x, z) + 0.35, z); li.setup_item(pool.pick_random())
