@@ -1,17 +1,16 @@
 
 func _process(delta: float) -> void:
-	pass
-zone_radius = move_toward(zone_radius, target_radius, 2.2 * delta)
-if zone_mesh: zone_mesh.scale = Vector3(zone_radius, 1.0, zone_radius)
-zone_tick += delta
-if zone_tick >= 1.0:
-	pass
-zone_tick = 0.0
-for c in get_tree().get_nodes_in_group("combatants"):
-	pass
-if is_instance_valid(c) and Vector2(c.global_position.x, c.global_position.z).length() > zone_radius and c.has_method("apply_damage"):
-	pass
-c.apply_damage(5.0, null, "Safe Zone", false)
+	zone_radius = move_toward(zone_radius, target_radius, 2.2 * delta)
+	if zone_mesh: zone_mesh.scale = Vector3(zone_radius, 1.0, zone_radius)
+	zone_tick += delta
+	if zone_tick >= 1.0:
+		pass
+	zone_tick = 0.0
+	for c in get_tree().get_nodes_in_group("combatants"):
+		pass
+	if is_instance_valid(c) and Vector2(c.global_position.x, c.global_position.z).length() > zone_radius and c.has_method("apply_damage"):
+		pass
+	c.apply_damage(5.0, null, "Safe Zone", false)
 
 func _build_environment() -> void:
 	pass
@@ -20,16 +19,14 @@ var env := WorldEnvironment.new(); var e := Environment.new(); e.background_mode
 var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 var n := 96; var s := 3.6
 for z in range(n):
-	pass
-for x in range(n):
-	pass
+	for x in range(n):
+		pass
 var x0 := (x - n * 0.5) * s; var z0 := (z - n * 0.5) * s
 var p0 := Vector3(x0, terrain_height(x0, z0), z0); var p1 := Vector3(x0 + s, terrain_height(x0 + s, z0), z0)
 var p2 := Vector3(x0, terrain_height(x0, z0 + s), z0 + s); var p3 := Vector3(x0 + s, terrain_height(x0 + s, z0 + s), z0 + s)
 for tri in [[p0, p2, p1], [p1, p2, p3]]:
-	pass
-for v in tri: st.add_vertex(v)
-st.generate_normals()
+	for v in tri: st.add_vertex(v)
+	st.generate_normals()
 var sb := StaticBody3D.new(); var mi := MeshInstance3D.new(); mi.mesh = st.commit()
 var sh := ShaderMaterial.new(); sh.shader = load("res://assets/shaders/island_terrain.gdshader"); mi.material_override = sh
 sb.add_child(mi); var col := CollisionShape3D.new(); col.shape = mi.mesh.create_trimesh_shape(); sb.add_child(col); add_child(sb)
@@ -37,8 +34,7 @@ var water := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(
 var wm := StandardMaterial3D.new(); wm.albedo_color = Color(0.08, 0.42, 0.62, 0.78); wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; water.material_override = wm; add_child(water)
 
 func _build_zone_visual() -> void:
-	pass
-zone_mesh = MeshInstance3D.new()
+	zone_mesh = MeshInstance3D.new()
 var cm := CylinderMesh.new(); cm.top_radius = 1.0; cm.bottom_radius = 1.0; cm.height = 90.0; zone_mesh.mesh = cm
 var m := StandardMaterial3D.new(); m.albedo_color = Color(0.25, 0.72, 1.0, 0.18); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 zone_mesh.material_override = m; zone_mesh.position.y = 45.0; add_child(zone_mesh)
