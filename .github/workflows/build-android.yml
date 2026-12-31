@@ -3,14 +3,17 @@ name: Build Island Survival BR APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     env:
       GODOT_VERSION: 4.4.1-stable
       TEMPLATE_DIR: 4.4.1.stable
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,47 +21,70 @@ jobs:
       - name: Setup Godot and Export Templates
         run: |
           set -e
+
           DEST="$HOME/.local/share/godot/export_templates/${TEMPLATE_DIR}"
           mkdir -p "$DEST" templates_tmp
+
           curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip
+
           BIN=$(find . -maxdepth 2 -type f -name "Godot_v*_linux.x86_64" | head -n 1)
+          test -n "$BIN"
           sudo mv "$BIN" /usr/local/bin/godot
           sudo chmod +x /usr/local/bin/godot
 
           curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
           unzip -q templates.tpz -d templates_tmp
+
           FOUND_DIR=$(find templates_tmp -type f -name "android_release.apk" -exec dirname {} \; | head -n 1)
-          echo "Found templates in: $FOUND_DIR"
+          test -n "$FOUND_DIR"
+
           cp -rf "$FOUND_DIR"/* "$DEST"/
           ls -la "$DEST"/android_*.apk
 
       - name: Strip keystore paths for unsigned CI export
         run: |
           if [ -f export_presets.cfg ]; then
-            python3 - <<'PY'
-from pathlib import Path
-import re
-p = Path("export_presets.cfg")
-txt = p.read_text(encoding="utf-8", errors="ignore")
-for key in ("release_keystore", "release_keystore_user", "release_keystore_password", "debug_keystore", "debug_keystore_user", "debug_keystore_password"):
-    txt = re.sub(rf'(?m)^{key}=.*$', f'{key}=""', txt)
-p.write_text(txt, encoding="utf-8")
-PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("export_presets.cfg")
+          txt = p.read_text(encoding="utf-8", errors="ignore")
+
+          for key in (
+              "release_keystore",
+              "release_keystore_user",
+              "release_keystore_password",
+              "debug_keystore",
+              "debug_keystore_user",
+              "debug_keystore_password"
+          ):
+              txt = re.sub(rf'(?m)^{key}=.*$', f'{key}=""', txt)
+
+          p.write_text(txt, encoding="utf-8")
+          PY
           fi
 
       - name: Export Android APK
         run: |
           set +e
+
           godot --headless --verbose --export-release "Android" island-survival-br-unsigned.apk 2>&1 | tee "$RUNNER_TEMP/godot_export.log"
           GODOT_EXIT=${PIPESTATUS[0]}
+
           set -e
+
           echo "GODOT_EXIT=$GODOT_EXIT"
+
           ls -la island-survival-br-unsigned.apk ../island-survival-br-unsigned.apk 2>/dev/null || true
+
           grep -iE "error|parse|export|template|android|keystore|failed|cannot|missing" "$RUNNER_TEMP/godot_export.log" | tail -n 60 || true
+
           if [ ! -f island-survival-br-unsigned.apk ] && [ -f ../island-survival-br-unsigned.apk ]; then
             cp ../island-survival-br-unsigned.apk island-survival-br-unsigned.apk
           fi
+
           if [ "$GODOT_EXIT" -ne 0 ] || [ ! -f island-survival-br-unsigned.apk ]; then
             echo "=== FULL GODOT LOG TAIL ==="
             tail -n 120 "$RUNNER_TEMP/godot_export.log" || true
