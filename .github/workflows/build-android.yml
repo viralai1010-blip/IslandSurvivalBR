@@ -33,6 +33,20 @@ jobs:
           cp -rf "$FOUND_DIR"/* "$DEST"/
           ls -la "$DEST"/android_*.apk
 
+      - name: Strip keystore paths for unsigned CI export
+        run: |
+          if [ -f export_presets.cfg ]; then
+            python3 - <<'PY'
+from pathlib import Path
+import re
+p = Path("export_presets.cfg")
+txt = p.read_text(encoding="utf-8", errors="ignore")
+for key in ("release_keystore", "release_keystore_user", "release_keystore_password", "debug_keystore", "debug_keystore_user", "debug_keystore_password"):
+    txt = re.sub(rf'(?m)^{key}=.*$', f'{key}=""', txt)
+p.write_text(txt, encoding="utf-8")
+PY
+          fi
+
       - name: Export Android APK
         run: |
           godot --headless --verbose --export-release "Android" island-survival-br-unsigned.apk
