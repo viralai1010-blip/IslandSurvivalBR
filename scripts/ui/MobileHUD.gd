@@ -1,22 +1,32 @@
 
 func _input(event: InputEvent) -> void:
+	pass
 if player == null: return
 if event is InputEventScreenTouch:
+	pass
 if event.pressed:
+	pass
 if event.position.x < 420 and joystick_touch_id == -1:
+	pass
 joystick_touch_id = event.index; joystick_origin = event.position
 elif event.position.x >= 420 and look_touch_id == -1:
+	pass
 look_touch_id = event.index; last_look_pos = event.position
 else:
+	pass
 if event.index == joystick_touch_id: joystick_touch_id = -1; player.move_input = Vector2.ZERO
 if event.index == look_touch_id: look_touch_id = -1
 elif event is InputEventScreenDrag:
+	pass
 if event.index == joystick_touch_id:
+	pass
 player.move_input = (event.position - joystick_origin).limit_length(95.0) / 95.0
 elif event.index == look_touch_id:
+	pass
 player.camera_rig.add_look_delta(event.position - last_look_pos); last_look_pos = event.position
 
 func _process(_delta: float) -> void:
+	pass
 if player == null or status_lbl == null: return
 var alive := GameManager.alive_count
 status_lbl.text = "HP %d | Boost %d | Alive %d" % [int(player.current_health), int(player.energy_boost), alive]
@@ -26,6 +36,7 @@ if w.is_empty(): ammo_lbl.text = "Fists"
 else: ammo_lbl.text = "%s  %d/%d" % [w["name"], w["current_mag"], player.inventory.get_item_count(w["ammo_type"])]
 
 func _build_ui() -> void:
+	pass
 status_lbl = Label.new(); status_lbl.position = Vector2(24, 18); add_child(status_lbl)
 kill_lbl = Label.new(); kill_lbl.position = Vector2(24, 52); add_child(kill_lbl)
 ammo_lbl = Label.new(); ammo_lbl.position = Vector2(960, 560); add_child(ammo_lbl)
@@ -37,6 +48,7 @@ _add_btn("HEAL", Vector2(780, 380), Vector2(115, 72), func(): player.start_heali
 _add_btn("FRAG", Vector2(950, 350), Vector2(105, 68), func(): player.weapon_manager.throw_grenade("grenade_frag"), func(): pass)
 
 func _add_btn(txt: String, pos: Vector2, sz: Vector2, on_down: Callable, on_up: Callable) -> void:
+	pass
 var b := Button.new(); b.text = txt; b.position = pos; b.size = sz
 b.button_down.connect(func():
 if player: on_down.call()
@@ -47,9 +59,12 @@ if player: on_up.call()
 add_child(b)
 
 func _pickup_nearest() -> void:
+	pass
 var best: LootItem = null; var best_d := 4.5
 for n in get_tree().current_scene.get_children():
+	pass
 if n is LootItem:
+	pass
 var d := player.global_position.distance_to(n.global_position)
 if d < best_d: best_d = d; best = n
 if best and player.inventory.pickup_item(best.item_id): best.queue_free()
