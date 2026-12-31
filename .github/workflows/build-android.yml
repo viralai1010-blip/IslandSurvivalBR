@@ -56,7 +56,14 @@ PY
           echo "GODOT_EXIT=$GODOT_EXIT"
           ls -la island-survival-br-unsigned.apk ../island-survival-br-unsigned.apk 2>/dev/null || true
           grep -iE "error|parse|export|template|android|keystore|failed|cannot|missing" "$RUNNER_TEMP/godot_export.log" | tail -n 60 || true
-          exit "$GODOT_EXIT"
+          if [ ! -f island-survival-br-unsigned.apk ] && [ -f ../island-survival-br-unsigned.apk ]; then
+            cp ../island-survival-br-unsigned.apk island-survival-br-unsigned.apk
+          fi
+          if [ "$GODOT_EXIT" -ne 0 ] || [ ! -f island-survival-br-unsigned.apk ]; then
+            echo "=== FULL GODOT LOG TAIL ==="
+            tail -n 120 "$RUNNER_TEMP/godot_export.log" || true
+            exit 1
+          fi
 
       - name: Upload Unsigned APK
         uses: actions/upload-artifact@v4
