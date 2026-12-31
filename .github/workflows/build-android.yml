@@ -9,17 +9,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: 4.8-stable
+      GODOT_VERSION: 4.4.1-stable
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Godot 4.8 and Export Templates
+      - name: Setup Godot and Export Templates
         run: |
           mkdir -p ~/.local/share/godot/export_templates
-          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip && mv Godot_v*_linux.x86_64 /usr/local/bin/godot && chmod +x /usr/local/bin/godot
-          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
           unzip -q templates.tpz -d templates_tmp
           mv templates_tmp/templates/* ~/.local/share/godot/export_templates/
 
