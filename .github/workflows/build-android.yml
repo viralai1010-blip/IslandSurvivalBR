@@ -10,18 +10,28 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GODOT_VERSION: 4.4.1-stable
+      TEMPLATE_DIR: 4.4.1.stable
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Godot and Export Templates
         run: |
-          mkdir -p ~/.local/share/godot/export_templates
+          set -e
+          DEST="$HOME/.local/share/godot/export_templates/${TEMPLATE_DIR}"
+          mkdir -p "$DEST" templates_tmp
           curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o godot.zip
-          unzip -q godot.zip && mv Godot_v*_linux.x86_64 /usr/local/bin/godot && chmod +x /usr/local/bin/godot
+          unzip -q godot.zip
+          BIN=$(find . -maxdepth 2 -type f -name "Godot_v*_linux.x86_64" | head -n 1)
+          sudo mv "$BIN" /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+
           curl -fsSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
           unzip -q templates.tpz -d templates_tmp
-          mv templates_tmp/templates/* ~/.local/share/godot/export_templates/
+          FOUND_DIR=$(find templates_tmp -type f -name "android_release.apk" -exec dirname {} \; | head -n 1)
+          echo "Found templates in: $FOUND_DIR"
+          cp -rf "$FOUND_DIR"/* "$DEST"/
+          ls -la "$DEST"/android_*.apk
 
       - name: Export Android APK
         run: |
